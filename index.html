@@ -75,7 +75,19 @@
     Daten: Wiener Linien (CC BY 4.0) · OpenWeather
   </footer>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <!-- Load config.js and app.js fresh every time (GitHub Pages caches for ~10 min) -->
+  <script>
+    (function () {
+      var v = Date.now();
+      var cfg = document.createElement("script");
+      cfg.src = "config.js?v=" + v;
+      cfg.onload = function () {
+        var app = document.createElement("script");
+        app.src = "app.js?v=" + v;
+        document.body.appendChild(app);
+      };
+      document.body.appendChild(cfg);
+    })();
+  </script>
 </body>
 </html>

@@ -12,7 +12,11 @@ Plain HTML/CSS/JS, no build step – runs on GitHub Pages.
 | `app.js` | Fetching + rendering logic |
 
 ## Setup
-1. Open `config.js` and replace `PASTE_YOUR_OPENWEATHER_KEY_HERE` with your key.
+1. **Don't put your OpenWeather key in the code.** The page asks for it once on each device.
+   To reset it, add `?resetkey` to the URL.
+1b. **Proxy for Wiener Linien (one-time setup, free):** deploy `worker/worker.js` as a Cloudflare Worker
+   (dash.cloudflare.com → Workers & Pages → Create → Hello World → Edit code → paste → Deploy),
+   then put its `https://….workers.dev` address into `CORS_PROXIES` in `config.js`.
 2. Push to GitHub:
    ```bash
    git init
@@ -38,7 +42,7 @@ Run `python3 -m http.server 8000` in this folder, then open http://localhost:800
 ## Notes
 - **Stop ID:** `stopId=350&aArea=1` = all platforms at Wallensteinplatz. To add or change stops, look up the
   StopID in https://www.wienerlinien.at/ogd_realtime/doku/ogd/wienerlinien-ogd-haltepunkte.csv
-- **CORS:** if Wiener Linien blocks direct browser requests, the page automatically falls back to the
-  public proxies in `CORS_PROXIES`. Check the browser console (F12) to see which one is used.
-- **API key visibility:** anything in `config.js` is public on GitHub Pages.
+- **CORS:** Wiener Linien doesn't allow direct browser requests, so the page goes through your own worker.
+  Public proxies such as corsproxy.io only work for development on localhost.
+- **API key visibility:** anything in `config.js` is public on GitHub Pages, so the OpenWeather key is stored only on the device.
 - Data: Wiener Linien (CC BY 4.0), OpenWeather.

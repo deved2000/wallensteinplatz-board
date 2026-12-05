@@ -20,31 +20,41 @@
   let lastRoute = "";      // shown in the status line
 
   async function fetchJSON(url, useProxies) {
-    const routes = [null, ...(useProxies ? C.CORS_PROXIES : [])];
-    if (workingProxy !== null && useProxies) {
+    // With a proxy configured, use only the proxy: Wiener Linien blocks
+    // direct browser requests anyway, and trying them first only costs time.
+    const proxies = useProxies ? (C.CORS_PROXIES || []).filter((p) => p && !p.includes("YOUR-")) : [];
+    const routes = proxies.length ? [...proxies] : [null];
+    if (workingProxy !== null && routes.includes(workingProxy)) {
       routes.splice(routes.indexOf(workingProxy), 1);
       routes.unshift(workingProxy);
     }
     let lastErr;
+    const errors = [];
     for (const proxy of routes) {
       const target = proxy ? proxy.replace("{URL}", encodeURIComponent(url)) : url;
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 10000);   // 10 s timeout
+        const timer = setTimeout(() => ctrl.abort(), 15000);   // 15 s timeout
         let res;
         try { res = await fetch(target, { cache: "no-store", signal: ctrl.signal }); }
         finally { clearTimeout(timer); }
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) {
+          let detail = "";
+          try { detail = (await res.json()).error || ""; } catch (_) {}
+          throw new Error("HTTP " + res.status + (detail ? " (" + detail + ")" : ""));
+        }
         const json = await res.json();
         if (useProxies) workingProxy = proxy;
         lastRoute = proxy ? new URL(target).hostname : "direkt";
         return json;
       } catch (e) {
         lastErr = e.name === "AbortError" ? new Error("Zeitüberschreitung") : e;
+        const label = proxy ? (() => { try { return new URL(proxy.replace("{URL}", "")).hostname.split(".")[0]; } catch { return "proxy"; } })() : "direkt";
+        errors.push(label + ": " + lastErr.message);
         console.warn("Route fehlgeschlagen:", proxy || "direkt", lastErr.message);
       }
     }
-    throw lastErr;
+    throw new Error(errors.join(" · ") || (lastErr && lastErr.message) || "unbekannt");
   }
 
   // ------------------------------------------------------------------
