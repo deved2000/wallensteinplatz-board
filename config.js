@@ -32,12 +32,12 @@ window.BOARD_CONFIG = {
 
   TRANSIT_REFRESH_SECONDS: 30,    // Wiener Linien asks for ≥15 s
 
-  // If the browser blocks the request (CORS), the page retries through
-  // these proxies in order. {URL} = the url-encoded target URL.
-  // Set to [] if direct access works for you.
+  // Wiener Linien blocks direct browser requests (CORS), so requests go
+  // through your own Cloudflare Worker (see worker/worker.js + README).
+  // Replace YOUR-WORKER-NAME.YOUR-SUBDOMAIN with your worker's address.
+  // {URL} = the url-encoded Wiener Linien URL.
   CORS_PROXIES: [
-    "https://corsproxy.io/?url={URL}",
-    "https://api.allorigins.win/raw?url={URL}"
+    "https://wl-proxy.technik-cloudflare-503.workers.dev/?url={URL}"
   ],
 
   // Reload the entire page every N hours (keeps a 24/7 tablet fresh)
