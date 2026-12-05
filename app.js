@@ -17,6 +17,7 @@
   //  Fetch helper with CORS-proxy fallback
   // ------------------------------------------------------------------
   let workingProxy = null; // remembers which route worked last time
+  let lastRoute = "";      // shown in the status line
 
   async function fetchJSON(url, useProxies) {
     const routes = [null, ...(useProxies ? C.CORS_PROXIES : [])];
@@ -28,13 +29,19 @@
     for (const proxy of routes) {
       const target = proxy ? proxy.replace("{URL}", encodeURIComponent(url)) : url;
       try {
-        const res = await fetch(target, { cache: "no-store" });
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);   // 10 s timeout
+        let res;
+        try { res = await fetch(target, { cache: "no-store", signal: ctrl.signal }); }
+        finally { clearTimeout(timer); }
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
         if (useProxies) workingProxy = proxy;
+        lastRoute = proxy ? new URL(target).hostname : "direkt";
         return json;
       } catch (e) {
-        lastErr = e;
+        lastErr = e.name === "AbortError" ? new Error("Zeitüberschreitung") : e;
+        console.warn("Route fehlgeschlagen:", proxy || "direkt", lastErr.message);
       }
     }
     throw lastErr;
@@ -45,6 +52,7 @@
   // ------------------------------------------------------------------
   let departures = [];        // [{line, towards, type, realtime, times:[Date]}]
   let lastTransitOk = 0;
+  let lastTransitError = "";
 
   function isBus(type, name) {
     return /bus/i.test(type || "") || /[A-Z]$/.test(name);
@@ -100,10 +108,12 @@
         throw new Error(json.message.value);
       departures = parseMonitor(json);
       lastTransitOk = Date.now();
+      lastTransitError = "";
       renderTransit();
     } catch (e) {
       console.error("Wiener Linien:", e);
-      setStatus("transit-status", "Fehler beim Laden – " + e.message, "err");
+      lastTransitError = e.message || String(e);
+      renderTransit();
     }
   }
 
@@ -138,12 +148,17 @@
 
     // status line
     const age = Math.round((now - lastTransitOk) / 1000);
-    if (!lastTransitOk) return;
+    if (!lastTransitOk) {
+      if (lastTransitError) setStatus("transit-status", "Keine Verbindung – " + lastTransitError, "err");
+      return;
+    }
     if (age > C.TRANSIT_REFRESH_SECONDS * 4)
-      setStatus("transit-status", `Daten veraltet (${Math.round(age / 60)} min)`, "warn");
+      setStatus("transit-status",
+        `Daten veraltet (${Math.round(age / 60)} min)` + (lastTransitError ? " – " + lastTransitError : ""), "warn");
     else
       setStatus("transit-status", "Live · " + new Date(lastTransitOk)
-        .toLocaleTimeString("de-AT", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+        .toLocaleTimeString("de-AT", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" }) +
+        (lastRoute ? " · " + lastRoute : ""));
   }
 
   // ------------------------------------------------------------------
