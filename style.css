@@ -1,0 +1,140 @@
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --line: #e4e6ea;
+  --text: #1d1f23;
+  --muted: #7a7f88;
+  --tram: #c8102e;   /* Wiener Linien red */
+  --bus: #0b4f9c;
+  --warn: #d97706;
+  --err: #c8102e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Noto Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;            /* kiosk: no scrolling */
+  user-select: none;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2.5vw;
+  height: calc(100vh - 2.2rem);
+  padding: 2.5vw;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1rem 1.2rem .4rem;
+}
+.card-head h2 { font-size: clamp(1rem, 1.8vw, 1.4rem); font-weight: 800; }
+
+.status { font-size: .8rem; color: var(--muted); }
+.status.warn { color: var(--warn); }
+.status.err  { color: var(--err); }
+.status.right { text-align: right; padding: 0 1.2rem .6rem; }
+
+/* ---------- Departures ---------- */
+.transit { display: flex; flex-direction: column; overflow: hidden; }
+
+table { width: 100%; border-collapse: collapse; font-size: clamp(1rem, 2vw, 1.6rem); }
+th, td { padding: .55em .8em; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: .7em; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+th.min { text-align: center; }
+
+td.dir { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+td.m   { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; min-width: 2.6em; }
+td.m.first { font-weight: 800; }
+td.m.now   { color: var(--tram); }
+td.m.later { color: var(--muted); font-weight: 400; }
+td.empty   { text-align: center; color: var(--muted); padding: 2em; }
+
+.badge {
+  display: inline-block;
+  min-width: 2.4em;
+  padding: .12em .45em;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  background: var(--tram);
+}
+.badge.bus { background: var(--bus); border-radius: 999px; }
+
+.realtime-off { opacity: .55; }
+
+/* ---------- Side column ---------- */
+.side { display: flex; flex-direction: column; gap: 2vw; min-width: 0; }
+
+.clock-wrap { padding: 0 .4rem; }
+.clock {
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+}
+.date { font-size: clamp(1rem, 2vw, 1.5rem); color: var(--muted); margin-top: .3em; }
+
+.weather { padding-top: 1rem; }
+.weather-main { display: flex; align-items: center; gap: 1rem; padding: 0 1.2rem; }
+.w-icon { width: clamp(90px, 13vw, 180px); height: auto; flex: none; }
+.w-text { flex: 1; min-width: 0; }
+.w-top  { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.w-desc { font-size: clamp(1rem, 1.7vw, 1.4rem); font-weight: 600; }
+.w-temp { font-size: clamp(1.6rem, 3.2vw, 2.6rem); font-weight: 800; white-space: nowrap; }
+.w-feels { font-size: clamp(2rem, 4.8vw, 4rem); font-weight: 800; line-height: 1.1; margin-top: .2em; }
+
+.w-stats {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 1.6rem .6rem;
+  font-size: clamp(1rem, 1.6vw, 1.3rem);
+}
+
+.key-form { padding: 0 1.2rem 1rem; font-size: .95rem; user-select: text; }
+.key-form p { margin-bottom: .5rem; color: var(--muted); }
+.key-row { display: flex; gap: .5rem; }
+.key-row input {
+  flex: 1; min-width: 0; padding: .6rem .8rem; font: inherit;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text);
+}
+.key-row button {
+  padding: .6rem 1rem; font: inherit; font-weight: 600; border: 0; border-radius: 8px;
+  background: var(--tram); color: #fff;
+}
+
+.attrib {
+  height: 2.2rem;
+  line-height: 2.2rem;
+  text-align: center;
+  font-size: .7rem;
+  color: var(--muted);
+}
+
+/* Portrait tablets: stack */
+@media (orientation: portrait) {
+  .board { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .side  { order: -1; }
+}
+
+/* Dark mode follows the tablet's system setting */
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#111317; --card:#1a1d22; --line:#2a2e35; --text:#f1f2f4; --muted:#8d939c; }
+}
