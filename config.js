@@ -40,6 +40,11 @@ window.BOARD_CONFIG = {
     "https://wl-proxy.technik-cloudflare-503.workers.dev/?url={URL}"
   ],
 
+  // Burn-in protection (OLED screens): move the whole board by a few
+  // pixels every few minutes. Set BURNIN_SHIFT_PX to 0 to switch it off.
+  BURNIN_SHIFT_PX: 8,
+  BURNIN_SHIFT_MINUTES: 2,
+
   // Reload the entire page every N hours (keeps a 24/7 tablet fresh)
   FULL_RELOAD_HOURS: 6
 };

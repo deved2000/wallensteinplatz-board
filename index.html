@@ -7,12 +7,17 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Wallensteinplatz</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111317">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="shift">
   <main class="board">
 
     <!-- Departures -->
@@ -74,6 +79,7 @@
   <footer class="attrib">
     Daten: Wiener Linien (CC BY 4.0) · OpenWeather
   </footer>
+  </div>
 
   <!-- Load config.js and app.js fresh every time (GitHub Pages caches for ~10 min) -->
   <script>
@@ -87,6 +93,11 @@
         document.body.appendChild(app);
       };
       document.body.appendChild(cfg);
+
+      // Makes the board installable as a full-screen app (caches nothing)
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      }
     })();
   </script>
 </body>

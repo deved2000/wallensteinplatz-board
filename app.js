@@ -166,9 +166,11 @@
       setStatus("transit-status",
         `Daten veraltet (${Math.round(age / 60)} min)` + (lastTransitError ? " – " + lastTransitError : ""), "warn");
     else
+    {
       setStatus("transit-status", "Live · " + new Date(lastTransitOk)
-        .toLocaleTimeString("de-AT", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" }) +
-        (lastRoute ? " · " + lastRoute : ""));
+        .toLocaleTimeString("de-AT", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      $("transit-status").title = lastRoute ? "über " + lastRoute : "";   // route on hover/long-press only
+    }
   }
 
   // ------------------------------------------------------------------
@@ -221,8 +223,8 @@
       const w = await res.json();
       const desc = w.weather?.[0]?.description || "";
       $("w-desc").textContent = desc.charAt(0).toUpperCase() + desc.slice(1);
-      $("w-temp").textContent = `${Math.round(w.main.temp)} °C`;
-      $("w-feels").textContent = `Gefühlt ${Math.round(w.main.feels_like)} °C`;
+      $("w-temp").textContent = `${Math.round(w.main.temp)}\u00a0°C`;
+      $("w-feels").textContent = `Gefühlt ${Math.round(w.main.feels_like)}\u00a0°C`;
       $("w-hum").textContent = `${w.main.humidity} %`;
       $("w-wind").textContent = `${(w.wind.speed * 3.6).toFixed(1)} km/h`; // m/s → km/h
       $("w-cloud").textContent = `${w.clouds?.all ?? 0} %`;
@@ -268,6 +270,20 @@
 
   loadWeather();
   setInterval(loadWeather, C.WEATHER_REFRESH_SECONDS * 1000);
+
+  // Burn-in protection: glide the whole board to a new random offset
+  // every few minutes, so no pixel shows the exact same thing forever.
+  function shiftBoard() {
+    const max = Number(C.BURNIN_SHIFT_PX) || 0;
+    const el = document.getElementById("shift");
+    if (!el || max <= 0) return;
+    const rnd = () => Math.round((Math.random() * 2 - 1) * max);
+    el.style.transform = `translate(${rnd()}px, ${rnd()}px)`;
+  }
+  if ((Number(C.BURNIN_SHIFT_PX) || 0) > 0) {
+    shiftBoard();
+    setInterval(shiftBoard, (C.BURNIN_SHIFT_MINUTES || 2) * 60 * 1000);
+  }
 
   keepAwake();
   document.addEventListener("visibilitychange", () => {

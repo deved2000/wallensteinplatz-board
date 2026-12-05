@@ -22,6 +22,13 @@ html, body {
   user-select: none;
 }
 
+/* Wrapper that gets moved slightly for burn-in protection */
+#shift {
+  height: 100%;
+  transition: transform 8s ease-in-out;   /* slow glide, not a jump */
+  will-change: transform;
+}
+
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -99,7 +106,7 @@ td.empty   { text-align: center; color: var(--muted); padding: 2em; }
 .w-top  { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .w-desc { font-size: clamp(1rem, 1.7vw, 1.4rem); font-weight: 600; }
 .w-temp { font-size: clamp(1.6rem, 3.2vw, 2.6rem); font-weight: 800; white-space: nowrap; }
-.w-feels { font-size: clamp(2rem, 4.8vw, 4rem); font-weight: 800; line-height: 1.1; margin-top: .2em; }
+.w-feels { white-space: nowrap; font-size: clamp(1.8rem, 4.2vw, 4rem); font-weight: 800; line-height: 1.1; margin-top: .2em; }
 
 .w-stats {
   display: flex;
@@ -132,6 +139,34 @@ td.empty   { text-align: center; color: var(--muted); padding: 2em; }
 @media (orientation: portrait) {
   .board { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .side  { order: -1; }
+}
+
+.status { white-space: nowrap; }
+
+/* Short screens (phones in landscape, e.g. Galaxy S10): compact everything
+   so all departure rows fit without scrolling */
+@media (max-height: 520px) and (orientation: landscape) {
+  .board { height: calc(100vh - 1.4rem); gap: 2vw; padding: 1.2vw 2vw; }
+  .card { border-radius: 10px; }
+  .card-head { padding: .45rem .8rem .15rem; }
+  .card-head h2 { font-size: 1rem; }
+  .status { font-size: .7rem; }
+  table { font-size: clamp(.8rem, 4.2vh, 1.15rem); }
+  th { font-size: .65em; }
+  th, td { padding: .28em .6em; }
+  .badge { min-width: 2.2em; padding: .05em .35em; border-radius: 5px; }
+  .side { gap: 2.5vh; }
+  .clock { font-size: clamp(2.5rem, 24vh, 6rem); }
+  .date { font-size: clamp(.8rem, 4.5vh, 1.1rem); margin-top: .15em; }
+  .weather { padding-top: .5rem; }
+  .weather-main { padding: 0 .8rem; gap: .6rem; }
+  .w-icon { width: clamp(56px, 18vh, 110px); }
+  .w-desc { font-size: clamp(.75rem, 4vh, 1rem); }
+  .w-temp { font-size: clamp(1.1rem, 7vh, 1.8rem); }
+  .w-feels { font-size: clamp(1.3rem, 9vh, 2.4rem); white-space: nowrap; }
+  .w-stats { padding: .5rem 1rem .4rem; font-size: clamp(.75rem, 4vh, 1rem); }
+  .status.right { padding: 0 .8rem .3rem; }
+  .attrib { height: 1.4rem; line-height: 1.4rem; font-size: .6rem; }
 }
 
 /* Dark mode follows the tablet's system setting */
