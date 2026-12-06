@@ -8,6 +8,8 @@
   --bus: #0b4f9c;
   --warn: #d97706;
   --err: #c8102e;
+  --edge-top: 0px;      /* set from config.js (EDGE_TOP_PX) */
+  --edge-bottom: 0px;   /* set from config.js (EDGE_BOTTOM_PX) */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,8 +35,9 @@ html, body {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 2.5vw;
-  height: calc(100vh - 2.2rem);
+  height: calc(100vh - 2.2rem - var(--edge-bottom));
   padding: 2.5vw;
+  padding-top: calc(2.5vw + var(--edge-top));
 }
 
 .card {
@@ -146,7 +149,8 @@ td.empty   { text-align: center; color: var(--muted); padding: 2em; }
 /* Short screens (phones in landscape, e.g. Galaxy S10): compact everything
    so all departure rows fit without scrolling */
 @media (max-height: 520px) and (orientation: landscape) {
-  .board { height: calc(100vh - 1.4rem); gap: 2vw; padding: 1.2vw 2vw; }
+  .board { height: calc(100vh - 1.4rem - var(--edge-bottom)); gap: 2vw; padding: 1.2vw 2vw;
+           padding-top: calc(1.2vw + var(--edge-top)); }
   .card { border-radius: 10px; }
   .card-head { padding: .45rem .8rem .15rem; }
   .card-head h2 { font-size: 1rem; }

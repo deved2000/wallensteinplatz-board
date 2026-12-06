@@ -4,6 +4,10 @@
   const TZ = "Europe/Vienna";
   const $ = (id) => document.getElementById(id);
 
+  // Margins for curved screen edges (from config.js)
+  document.documentElement.style.setProperty("--edge-top", (Number(C.EDGE_TOP_PX) || 0) + "px");
+  document.documentElement.style.setProperty("--edge-bottom", (Number(C.EDGE_BOTTOM_PX) || 0) + "px");
+
   // ------------------------------------------------------------------
   //  Clock
   // ------------------------------------------------------------------

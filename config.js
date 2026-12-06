@@ -42,6 +42,11 @@ window.BOARD_CONFIG = {
 
   // Burn-in protection (OLED screens): move the whole board by a few
   // pixels every few minutes. Set BURNIN_SHIFT_PX to 0 to switch it off.
+  // Extra margin for curved screen edges (Galaxy S10 in landscape: the
+  // curve is at the top and bottom). Android: 32 px ≈ 0.5 cm.
+  EDGE_TOP_PX: 32,
+  EDGE_BOTTOM_PX: 0,
+
   BURNIN_SHIFT_PX: 8,
   BURNIN_SHIFT_MINUTES: 2,
 
