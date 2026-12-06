@@ -42,10 +42,25 @@ window.BOARD_CONFIG = {
 
   // Burn-in protection (OLED screens): move the whole board by a few
   // pixels every few minutes. Set BURNIN_SHIFT_PX to 0 to switch it off.
+  // Night mode: screen goes fully black in this window (Vienna time).
+  // On AMOLED (Galaxy S10) black pixels are off → like a switched-off screen.
+  // A tap shows the board for NIGHT_TAP_WAKE_SECONDS. No data is fetched at night.
+  // Set NIGHT_START to "" to disable night mode.
+  NIGHT_START: "22:00",
+  NIGHT_END: "06:00",
+  NIGHT_TAP_WAKE_SECONDS: 60,
+
   // Extra margin for curved screen edges (Galaxy S10 in landscape: the
   // curve is at the top and bottom). Android: 32 px ≈ 0.5 cm.
   EDGE_TOP_PX: 32,
   EDGE_BOTTOM_PX: 0,
+
+  // Night mode: screen turns black (AMOLED black = pixels off).
+  // A tap shows the board for NIGHT_WAKE_SECONDS. No data is fetched while dark.
+  // Set NIGHT_START to "" to switch night mode off.
+  NIGHT_START: "22:00",
+  NIGHT_END: "06:00",
+  NIGHT_WAKE_SECONDS: 60,
 
   BURNIN_SHIFT_PX: 8,
   BURNIN_SHIFT_MINUTES: 2,

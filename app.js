@@ -116,6 +116,7 @@
   }
 
   async function loadTransit() {
+    if (nightActive) return;          // no polling while the screen is black
     try {
       const json = await fetchJSON(C.WIENERLINIEN_URL, true);
       if (json?.message?.value && json.message.messageCode !== 1)
@@ -213,6 +214,7 @@
   }
 
   async function loadWeather() {
+    if (nightActive) return;
     const key = getApiKey();
     if (!key) { showKeyForm(); return; }
     try {
@@ -265,6 +267,50 @@
   // ------------------------------------------------------------------
   //  Start
   // ------------------------------------------------------------------
+  // ------------------------------------------------------------------
+  //  Night mode (black screen from NIGHT_START to NIGHT_END, Vienna time)
+  // ------------------------------------------------------------------
+  let nightActive = false;
+  let wakeUntil = 0;
+
+  function toMinutes(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  }
+
+  function viennaMinutesNow() {
+    const parts = new Intl.DateTimeFormat("de-AT", {
+      timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const get = (t) => Number(parts.find((p) => p.type === t).value);
+    return get("hour") * 60 + get("minute");
+  }
+
+  function inNightWindow() {
+    const start = toMinutes(C.NIGHT_START), end = toMinutes(C.NIGHT_END);
+    if (start === null || end === null || start === end) return false;
+    const now = viennaMinutesNow();
+    return start > end ? (now >= start || now < end)   // e.g. 22:00–06:00 (over midnight)
+                       : (now >= start && now < end);  // e.g. 01:00–05:00
+  }
+
+  function updateNight() {
+    const shouldBeDark = inNightWindow() && Date.now() >= wakeUntil;
+    if (shouldBeDark === nightActive) return;
+    nightActive = shouldBeDark;
+    $("night").classList.toggle("on", nightActive);
+    if (!nightActive) { loadTransit(); loadWeather(); }   // fresh data right when it lights up
+  }
+
+  function wakeForAWhile() {
+    if (!inNightWindow()) return;
+    wakeUntil = Date.now() + (Number(C.NIGHT_TAP_WAKE_SECONDS) || 60) * 1000;
+    updateNight();
+  }
+
+  updateNight();                     // before the first data load
+  setInterval(updateNight, 5000);
+
   tickClock();
   setInterval(tickClock, 1000);
 
@@ -297,6 +343,7 @@
   // Android system bars). Browsers only allow this after a tap, not on load.
   document.addEventListener("click", (e) => {
     keepAwake();
+    wakeForAWhile();   // at night: show the board for NIGHT_TAP_WAKE_SECONDS (each tap restarts it)
     if (e.target.closest && e.target.closest("#key-form")) return; // don't interfere with key input
     const el = document.documentElement;
     if (!document.fullscreenElement && el.requestFullscreen) {

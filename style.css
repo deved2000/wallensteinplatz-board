@@ -24,6 +24,19 @@ html, body {
   user-select: none;
 }
 
+/* Night mode cover: pure black (AMOLED pixels off), always on top */
+#night {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+  cursor: none;
+}
+#night.on { opacity: 1; pointer-events: auto; }
+
 /* Wrapper that gets moved slightly for burn-in protection */
 #shift {
   height: 100%;
@@ -145,6 +158,18 @@ td.empty   { text-align: center; color: var(--muted); padding: 2em; }
 }
 
 .status { white-space: nowrap; }
+
+/* Night mode: full black layer on top (outside #shift so it never moves) */
+#night {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+#night.on { opacity: 1; pointer-events: auto; cursor: none; }
 
 /* Short screens (phones in landscape, e.g. Galaxy S10): compact everything
    so all departure rows fit without scrolling */
