@@ -289,8 +289,26 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") { keepAwake(); loadTransit(); loadWeather(); }
   });
-  document.addEventListener("click", keepAwake); // some browsers need a tap first
+  // Tap anywhere → real fullscreen (hides Firefox's address bar and the
+  // Android system bars). Browsers only allow this after a tap, not on load.
+  document.addEventListener("click", (e) => {
+    keepAwake();
+    if (e.target.closest && e.target.closest("#key-form")) return; // don't interfere with key input
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+    }
+  });
 
-  if (C.FULL_RELOAD_HOURS > 0)
-    setTimeout(() => location.reload(), C.FULL_RELOAD_HOURS * 3600 * 1000);
+  // Periodic full reload – but NOT while in fullscreen, because a reload
+  // would drop fullscreen again (it can only be re-entered with a tap).
+  // Data and code still refresh on their own without a reload.
+  if (C.FULL_RELOAD_HOURS > 0) {
+    const reloadMs = C.FULL_RELOAD_HOURS * 3600 * 1000;
+    const tryReload = () => {
+      if (document.fullscreenElement) setTimeout(tryReload, reloadMs);
+      else location.reload();
+    };
+    setTimeout(tryReload, reloadMs);
+  }
 })();
